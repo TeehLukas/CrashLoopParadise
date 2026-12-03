@@ -100,6 +100,7 @@ variable "cluster_endpoint" {
 variable "talos_version" {
   description = "Talos-Version für Image Factory (Installer, ISO) und Machine-Config."
   type        = string
+  # renovate: datasource=github-releases depName=siderolabs/talos
   default     = "v1.14.6"
 
   validation {
@@ -135,24 +136,28 @@ variable "wipe_install_disk" {
 variable "gateway_api_version" {
   description = "Version der Gateway-API-CRDs, die Talos beim Bootstrap lädt. Cilium 1.20 ist gegen v1.6.3 getestet."
   type        = string
+  # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
   default     = "v1.6.3"
 }
 
 variable "metrics_server_version" {
   description = "Version des metrics-server (components.yaml), den Talos beim Bootstrap lädt."
   type        = string
+  # renovate: datasource=github-releases depName=kubernetes-sigs/metrics-server
   default     = "v0.9.1"
 }
 
 variable "kubelet_serving_cert_approver_version" {
   description = "Version des kubelet-serving-cert-approver. Genehmigt die Serving-Zertifikate der Kubelets, die metrics-server braucht."
   type        = string
+  # renovate: datasource=github-releases depName=alex1989hu/kubelet-serving-cert-approver
   default     = "v0.12.1"
 }
 
 variable "kubernetes_version" {
   description = "Kubernetes-Version für den Bootstrap."
   type        = string
+  # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet extractVersion=^v(?<version>.+)$
   default     = "1.37.2"
 }
 

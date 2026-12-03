@@ -1,7 +1,7 @@
 # Helm-Values (app-template) für Excalidraw.
 #
 # Das Image hat außer "latest" keine aktuellen Tags, daher per Digest gepinnt.
-# Update: Digest von "latest" auf Docker Hub (excalidraw/excalidraw) übernehmen.
+# Update: Renovate schlägt neue Digests von "latest" per PR vor (renovate.json5).
 
 controllers:
   excalidraw:

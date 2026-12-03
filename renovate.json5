@@ -1,0 +1,100 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    ':dependencyDashboard',
+    ':semanticCommits',
+  ],
+  timezone: 'Europe/Berlin',
+  labels: ['renovate'],
+  // Terraform-Cache und Bootstrap-Outputs sind nicht im Repo, aber sicherheitshalber raus
+  ignorePaths: ['**/.terraform/**', 'Bootstrap/output/**'],
+
+  // Eingebaute Manager decken bereits ab:
+  //   helm-values     Image-Tags (repository/tag) in ArgoCD/Infrastructure/*/values.yaml
+  //   terraform       Provider in Bootstrap/providers.tf
+  //   github-actions  Actions in .github/workflows (auch die Renovate-Action selbst)
+  customManagers: [
+    {
+      // Helm-Charts aus klassischen HTTP(S)-Repos: chart.{repo,name,version} in config.yaml
+      customType: 'regex',
+      description: 'Helm-Charts (HTTP-Repo) in ArgoCD/Infrastructure/*/config.yaml',
+      managerFilePatterns: ['/(^|/)ArgoCD/Infrastructure/[^/]+/config\\.ya?ml$/'],
+      matchStrings: [
+        'chart:\\s*\\n\\s+repo:\\s*["\']?(?<registryUrl>https?://[^\\s"\']+)["\']?\\s*\\n\\s+name:\\s*["\']?(?<depName>[^\\s"\']+)["\']?\\s*\\n\\s+version:\\s*["\']?(?<currentValue>[^\\s"\']+)["\']?',
+      ],
+      datasourceTemplate: 'helm',
+    },
+    {
+      // Helm-Charts aus OCI-Registries: repo ohne Schema (z. B. ghcr.io/bjw-s-labs/helm),
+      // Chart liegt dann als OCI-Artefakt unter <repo>/<name>
+      customType: 'regex',
+      description: 'Helm-Charts (OCI) in ArgoCD/Infrastructure/*/config.yaml',
+      managerFilePatterns: ['/(^|/)ArgoCD/Infrastructure/[^/]+/config\\.ya?ml$/'],
+      matchStrings: [
+        'chart:\\s*\\n\\s+repo:\\s*["\']?(?<ociRepo>[a-z0-9.-]+\\.[a-z]{2,}(:[0-9]+)?/[^\\s"\']+)["\']?\\s*\\n\\s+name:\\s*["\']?(?<chartName>[^\\s"\']+)["\']?\\s*\\n\\s+version:\\s*["\']?(?<currentValue>[^\\s"\']+)["\']?',
+      ],
+      datasourceTemplate: 'docker',
+      depNameTemplate: '{{{ociRepo}}}/{{{chartName}}}',
+      versioningTemplate: 'helm',
+    },
+    {
+      // Generische Annotation direkt über der Versionszeile, in YAML und Terraform:
+      //   # renovate: datasource=<ds> depName=<name> [versioning=<v>] [extractVersion=<regex>]
+      //   version: v1.2.3          (YAML)
+      //   default = "v1.2.3"       (Terraform-Variable)
+      customType: 'regex',
+      description: 'Versionen mit "# renovate:"-Kommentar (tuppr-Manifeste, Bootstrap/variables.tf)',
+      managerFilePatterns: [
+        '/(^|/)ArgoCD/.+\\.ya?ml$/',
+        '/(^|/)Bootstrap/.+\\.(tf|tfvars|ya?ml|tftpl)$/',
+      ],
+      matchStrings: [
+        '#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(\\s+versioning=(?<versioning>\\S+))?(\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*(version|default)\\s*[:=]\\s*["\']?(?<currentValue>[^\\s"\']+)["\']?',
+      ],
+      versioningTemplate: '{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}',
+      extractVersionTemplate: '{{#if extractVersion}}{{{extractVersion}}}{{/if}}',
+    },
+    {
+      // Images mit separatem digest-Feld (app-template), z. B. excalidraw "latest" + Digest.
+      // helm-values überspringt diese, daher Digest-Updates über diesen Manager.
+      customType: 'regex',
+      description: 'Image-Digests (repository/tag/digest) in ArgoCD/Infrastructure/*/values*.yaml',
+      managerFilePatterns: ['/(^|/)ArgoCD/Infrastructure/[^/]+/values[^/]*\\.ya?ml$/'],
+      matchStrings: [
+        'repository:\\s*["\']?(?<depName>[^\\s"\']+)["\']?\\s*\\n\\s+tag:\\s*["\']?(?<currentValue>[^\\s"\']+)["\']?\\s*\\n\\s+digest:\\s*["\']?(?<currentDigest>sha256:[a-f0-9]{64})["\']?',
+      ],
+      datasourceTemplate: 'docker',
+    },
+  ],
+
+  packageRules: [
+    {
+      // Talos: tuppr-TalosUpgrade und talos_version in Bootstrap/variables.tf zusammen anheben
+      matchDepNames: ['siderolabs/talos'],
+      groupName: 'talos-linux',
+    },
+    {
+      // Talos-Minor nur einzeln und bewusst (tuppr prüft den Upgrade-Pfad nicht, und die
+      // Validierung von talos_version erlaubt nur 1.14.x) -> erst nach Freigabe im Dashboard
+      matchDepNames: ['siderolabs/talos'],
+      matchUpdateTypes: ['major', 'minor'],
+      dependencyDashboardApproval: true,
+    },
+    {
+      // Kubernetes: tuppr-KubernetesUpgrade und kubernetes_version zusammen anheben
+      matchDepNames: ['ghcr.io/siderolabs/kubelet'],
+      groupName: 'kubernetes',
+    },
+    {
+      matchDepNames: ['ghcr.io/siderolabs/kubelet'],
+      matchUpdateTypes: ['major', 'minor'],
+      dependencyDashboardApproval: true,
+    },
+    {
+      // Bootstrap-relevante Charts (Erstinstallation per Terraform) kenntlich machen
+      matchDepNames: ['cilium', 'argo-cd'],
+      addLabels: ['bootstrap'],
+    },
+  ],
+}
