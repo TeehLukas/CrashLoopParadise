@@ -101,7 +101,7 @@ variable "talos_version" {
   description = "Talos-Version für Image Factory (Installer, ISO) und Machine-Config."
   type        = string
   # renovate: datasource=github-releases depName=siderolabs/talos
-  default     = "v1.14.6"
+  default     = "v1.14.7"
 
   validation {
     condition     = can(regex("^v1\\.14\\.[0-9]+$", var.talos_version))
