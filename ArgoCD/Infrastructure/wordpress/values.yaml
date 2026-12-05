@@ -31,7 +31,7 @@ controllers:
       app:
         image:
           repository: docker.io/library/wordpress
-          tag: 7.1.3-php8.4-apache
+          tag: 7.1.5-php8.4-apache
         env:
           WORDPRESS_DB_HOST: wordpress-mariadb
           WORDPRESS_DB_NAME: wordpress
