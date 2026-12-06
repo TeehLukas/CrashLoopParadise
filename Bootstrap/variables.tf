@@ -158,7 +158,7 @@ variable "kubernetes_version" {
   description = "Kubernetes-Version für den Bootstrap."
   type        = string
   # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet extractVersion=^v(?<version>.+)$
-  default     = "1.37.2"
+  default     = "1.37.3"
 }
 
 variable "dhcp_ips" {
