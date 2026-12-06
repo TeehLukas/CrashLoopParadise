@@ -86,7 +86,7 @@ controllers:
       app:
         image:
           repository: docker.io/library/mariadb
-          tag: 11.8.10
+          tag: 13.1.2
         env:
           MARIADB_DATABASE: wordpress
           MARIADB_USER: wordpress
