@@ -15,7 +15,7 @@ controllers:
       oidc-plugin:
         image:
           repository: docker.io/library/alpine
-          tag: 3.22.2
+          tag: 3.25.0
         env:
           PLUGIN_VERSION: 3.11.3
           PLUGIN_SHA256: 81c009fe8f8f1504b329656d5a41176b5de09febfca4574393889c46387f8a97
