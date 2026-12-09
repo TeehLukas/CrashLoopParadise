@@ -5,4 +5,4 @@ namespace: monitoring
 chart:
   repo: https://prometheus-community.github.io/helm-charts
   name: kube-prometheus-stack
-  version: 93.11.1
+  version: 94.6.0
