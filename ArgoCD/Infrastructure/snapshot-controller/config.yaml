@@ -5,4 +5,4 @@ namespace: kube-system
 chart:
   repo: https://piraeus.io/helm-charts/
   name: snapshot-controller
-  version: 5.4.0
+  version: 5.4.1
