@@ -7,4 +7,4 @@ namespace: wordpress
 chart:
   repo: ghcr.io/bjw-s-labs/helm
   name: app-template
-  version: 5.3.0
+  version: 5.4.0
