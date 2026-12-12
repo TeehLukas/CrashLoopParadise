@@ -137,7 +137,7 @@ variable "gateway_api_version" {
   description = "Version der Gateway-API-CRDs, die Talos beim Bootstrap lädt. Cilium 1.20 ist gegen v1.6.3 getestet."
   type        = string
   # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-  default     = "v1.6.3"
+  default     = "v1.7.0"
 }
 
 variable "metrics_server_version" {
