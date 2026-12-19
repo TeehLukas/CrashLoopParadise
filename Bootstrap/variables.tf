@@ -144,7 +144,7 @@ variable "metrics_server_version" {
   description = "Version des metrics-server (components.yaml), den Talos beim Bootstrap lädt."
   type        = string
   # renovate: datasource=github-releases depName=kubernetes-sigs/metrics-server
-  default     = "v0.9.1"
+  default     = "v0.9.2"
 }
 
 variable "kubelet_serving_cert_approver_version" {
