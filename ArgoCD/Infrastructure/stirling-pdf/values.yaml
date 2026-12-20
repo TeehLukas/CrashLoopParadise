@@ -1,0 +1,31 @@
+fullnameOverride: stirling-pdf
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 1Gi
+  limits:
+    memory: 2Gi
+
+persistence:
+  enabled: true
+  size: 2Gi
+
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: cilium-gateway
+      namespace: kube-system
+      sectionName: https
+  hostnames:
+    - pdf.k8s.cakiroglu.me
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      timeouts:
+        request: 300s
+      backendRefs:
+        - name: stirling-pdf
+          port: 8080
