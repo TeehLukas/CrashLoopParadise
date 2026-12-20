@@ -1,5 +1,35 @@
 fullnameOverride: stirling-pdf
 
+envs:
+  - name: SYSTEM_BACKENDURL
+    value: https://pdf.k8s.cakiroglu.me
+  - name: SECURITY_ENABLELOGIN
+    value: "true"
+  - name: SECURITY_LOGINMETHOD
+    value: all
+  - name: SECURITY_INITIALLOGIN_USERNAME
+    value: admin
+  - name: SECURITY_OAUTH2_ENABLED
+    value: "true"
+  - name: SECURITY_OAUTH2_PROVIDER
+    value: dex
+  - name: SECURITY_OAUTH2_ISSUER
+    value: https://dex.k8s.cakiroglu.me
+  - name: SECURITY_OAUTH2_CLIENTID
+    value: stirling-pdf
+  - name: SECURITY_OAUTH2_SCOPES
+    value: openid,profile,email
+  - name: SECURITY_OAUTH2_USEASUSERNAME
+    value: email
+  - name: SECURITY_OAUTH2_AUTOCREATEUSER
+    value: "true"
+  - name: SECURITY_OAUTH2_REDIRECTBASEURL
+    value: https://pdf.k8s.cakiroglu.me
+
+envsFrom:
+  - secretRef:
+      name: stirling-pdf-oidc
+
 resources:
   requests:
     cpu: 100m

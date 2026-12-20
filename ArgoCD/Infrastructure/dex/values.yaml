@@ -60,3 +60,9 @@ config:
       redirectURIs:
         # Callback des Plugins OpenID Connect Generic (über admin-ajax.php)
         - https://wordpress.k8s.cakiroglu.me/wp-admin/admin-ajax.php?action=openid-connect-authorize
+    - id: stirling-pdf
+      name: Stirling-PDF
+      secretEnv: DEX_CLIENT_SECRET_STIRLING_PDF
+      redirectURIs:
+        # Spring-Security-Callback: /login/oauth2/code/<SECURITY_OAUTH2_PROVIDER>
+        - https://pdf.k8s.cakiroglu.me/login/oauth2/code/dex

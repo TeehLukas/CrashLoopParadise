@@ -1,0 +1,33 @@
+# Secrets für Stirling-PDF als Env-Variablen (values.yaml: envsFrom stirling-pdf-oidc).
+# Quelle: 1Password-Vault "kubernetes"
+#   Item "dex", Feld stirling-pdf-client-secret
+#     (dasselbe Feld nutzt Dex für den Client "stirling-pdf", manifests/dex-secrets.yaml im dex-Ordner)
+#   Item "stirling-pdf", Feld admin-password
+#     Passwort des lokalen Admins "admin" (Notfall-Login und Benutzerverwaltung),
+#     wird nur beim allerersten Start übernommen, z.B. openssl rand -base64 24
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: stirling-pdf-oidc
+  namespace: stirling-pdf
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 24h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword
+  target:
+    name: stirling-pdf-oidc
+    template:
+      engineVersion: v2
+      data:
+        SECURITY_OAUTH2_CLIENTSECRET: '{{ .stirlingPdfClientSecret | trim }}'
+        SECURITY_INITIALLOGIN_PASSWORD: '{{ .adminPassword | trim }}'
+  data:
+    - secretKey: stirlingPdfClientSecret
+      remoteRef:
+        key: dex/stirling-pdf-client-secret
+    - secretKey: adminPassword
+      remoteRef:
+        key: stirling-pdf/admin-password
